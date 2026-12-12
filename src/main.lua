@@ -79,10 +79,8 @@ function togray(cels)
                 local alpha = app.pixelColor.rgbaA(px)
 
                 local gray = ((red + grn + blu) / 3)
-                --app.alert(string.format("red: %d grn: %d blu: %d alpha: %d gray: %d", red, grn, blu, alpha, gray))
                 local newpx = app.pixelColor.rgba(gray, gray, gray, alpha)
                 newimg:drawPixel(j, i, newpx)
-
             end
         end
 
@@ -120,28 +118,31 @@ function inverse(cels)
     end
 end
 
-function gen_checkbox(dlg, layers, checked_cels, path)
+function gen_checkbox(dlg, layers, checked_cels, path, depth)
     checked_cels = checked_cels or {}
     path = path or ""
+    detph = depth or 0
 
     for i = #layers, 1, -1 do
         local layer = layers[i]
         local name = layer.name
         local cur_path = path .. "_" .. name
 
-        dlg:label {
-            id = string.format("layer_%s%02d", cur_path, i),
-            label = name
-        }
 
         if layer.isGroup then
-            gen_checkbox(dlg, layer.layers, checked_cels, cur_path)
+            dlg:label {
+                id = string.format("layer_%s%02d", cur_path, i),
+                label = string.rep("    ", depth) .. name,
+            }
+
+            gen_checkbox(dlg, layer.layers, checked_cels, cur_path, depth + 1)
         else
             for j, cel in ipairs(layer.cels) do
                 local identifier = string.format("cel_%s%02d", cur_path, j)
 
                 dlg:check {
                     id = identifier,
+                    label = j == 1 and string.rep("    ", detph) .. name or nil,
                     selected = false,
                     onclick = function()
                         if dlg.data[identifier] then
